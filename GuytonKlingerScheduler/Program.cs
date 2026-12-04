@@ -45,7 +45,7 @@ namespace GuytonKlingerScheduler
         private const string ConnectionString = "Server=(localdb)\\MSSQLLocalDB;Database=Guyton-Klinger-Withdrawals;Trusted_Connection=True;TrustServerCertificate=True;";
         private const string LogFileName = "gk-update-log-.txt";
 
-        static void Main(string[] args)
+        static int Main(string[] args)
         {
             // 1. Configure Serilog
             Log.Logger = new LoggerConfiguration()
@@ -90,14 +90,18 @@ namespace GuytonKlingerScheduler
                         throw new ArgumentException("Invalid date format.");
                     }
                 }
+                else
+                {
+                    throw new ArgumentException($"Expected 0, 1 or 2 date arguments but got {args.Length}.");
+                }
 
                 Log.Information("=== Application Completed Successfully ===");
-                Environment.Exit(0);
+                return 0;
             }
             catch (Exception ex)
             {
                 Log.Fatal(ex, "=== Application Failed ===");
-                Environment.Exit(1);
+                return 1;
             }
             finally
             {
@@ -107,6 +111,11 @@ namespace GuytonKlingerScheduler
 
         private static void ProcessDateRange(DateTime start, DateTime end)
         {
+            if (start > end)
+            {
+                throw new ArgumentException($"Start date {start.ToShortDateString()} is after end date {end.ToShortDateString()}.");
+            }
+
             DateTime current = start;
             int count = 0;
             while (current <= end)
